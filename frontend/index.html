@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>LuxeCare Premium Hair</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f4f9; padding: 20px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+        .card { background: white; padding: 15px; border-radius: 8px; shadow: 0 2px 5px rgba(0,0,0,0.1); border-top: 5px solid #6b4f4f; }
+        h1 { color: #333; }
+        .price { font-weight: bold; color: #27ae60; }
+    </style>
+</head>
+<body>
+    <h1>LuxeCare Premium Products</h1>
+    <div id="product-grid" class="grid">Loading products from Database...</div>
+
+    <script>
+        async function fetchProducts() {
+            try {
+                // Pointing to our Tier 2 API
+                const response = await fetch('http://localhost:3000/api/products');
+                const products = await response.json();
+                
+                const grid = document.getElementById('product-grid');
+                grid.innerHTML = products.map(p => `
+                    <div class="card">
+                        <h3>${p.name}</h3>
+                        <p>${p.description}</p>
+                        <p class="price">$${p.price}</p>
+                    </div>
+                `).join('');
+            } catch (err) {
+                document.getElementById('product-grid').innerHTML = "Error connecting to Backend.";
+            }
+        }
+        fetchProducts();
+    </script>
+</body>
+</html>

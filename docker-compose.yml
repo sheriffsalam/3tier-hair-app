@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  # TIER 3: The Database
+  db:
+    image: postgres:alpine
+    container_name: hair_db
+    environment:
+      POSTGRES_DB: hairdb
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+    volumes:
+      - ./backend/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d hairdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # TIER 2: The Backend API
+  backend:
+    image: node:alpine
+    container_name: hair_api
+    working_dir: /app
+    volumes:
+      - ./backend:/app
+    ports:
+      - "3000:3000"
+    # Chains the install and start process
+    command: sh -c "npm install && node server.js"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # TIER 1: The Frontend (Web)
+  frontend:
+    image: nginx:alpine
+    container_name: hair_web
+    volumes:
+      - ./frontend:/usr/share/nginx/html
+    ports:
+      - "8080:80"
